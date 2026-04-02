@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EduSchedule | Professional Analytics</title>
+    <style>
+      :root {
+        --primary: #4f46e5;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --dark: #0f172a;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(
+          135deg,
+          rgba(15, 23, 42, 0.95) 0%,
+          rgba(30, 41, 59, 0.95) 50%,
+          rgba(15, 23, 42, 0.95) 100%
+        );
+        padding: 20px;
+        color: #e2e8f0;
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      /* LOGIN SCREEN */
+      .login-screen {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        z-index: 9999;
+      }
+      .login-screen.hidden {
+        display: none;
+      }
+      .login-box {
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+      }
+      .login-box h1 {
+        margin: 0 0 10px 0;
+        font-size: 2rem;
+        color: var(--primary);
+      }
+      .login-box p {
+        color: #64748b;
+        margin-bottom: 30px;
+      }
+      .login-box input {
+        margin: 15px 0 !important;
+      }
+      .login-toggle {
+        margin-top: 20px;
+        font-size: 0.9rem;
+        color: #64748b;
+      }
+      .login-toggle button {
+        background: none;
+        border: none;
+        color: var(--primary);
+        cursor: pointer;
+        font-weight: bold;
+        text-decoration: underline;
+      }
+      .btn-login {
+        width: 100%;
+        background: var(--primary);
+        color: white;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+      .btn-login:hover {
+        background: #4338ca;
+      }
+      .error-msg {
+        color: var(--danger);
+        margin-bottom: 15px;
+        font-size: 0.9rem;
+      }
+
+      /* STATISTICS CONTAINERS */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+      .stat-card {
+        background: rgba(30, 41, 59, 0.8);
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        border-bottom: 4px solid #ddd;
+        color: #e2e8f0;
+      }
+      .stat-card h2 {
+        margin: 0;
+        font-size: 2rem;
+      }
+      .stat-card p {
+        margin: 5px 0 0;
+        font-weight: 600;
+        color: #cbd5e1;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+      }
+
+      .stat-total {
+        border-color: var(--primary);
+      }
+      .stat-achieved {
+        border-color: var(--success);
+        color: var(--success);
+      }
+      .stat-pending {
+        border-color: var(--warning);
+        color: var(--warning);
+      }
+
+      /* Header & Buttons */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .header-left span {
+        color: #cbd5e1;
+        font-size: 0.9rem;
+      }
+      .btn-add {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .btn-logout {
+        background: var(--danger);
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 0.9rem;
+      }
+      .btn-logout:hover {
+        background: #dc2626;
+      }
+
+      /* Activity Cards */
+      .card {
+        background: rgba(30, 41, 59, 0.8);
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        color: #e2e8f0;
+      }
+      .card.done {
+        border-left: 5px solid var(--success);
+        background: rgba(16, 185, 129, 0.15);
+      }
+
+      /* Modals */
+      dialog {
+        border: none;
+        border-radius: 16px;
+        padding: 0;
+        width: 90%;
+        max-width: 400px;
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(3px);
+      }
+      .modal-inner {
+        padding: 30px;
+      }
+      input {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+      .btn-save {
+        width: 100%;
+        background: var(--primary);
+        color: white;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="login-screen">
+      <div class="login-box">
+        <h1>Smart Student Reminder</h1>
+        <p id="loginSubtitle">Create your account</p>
+        <div id="errorMsg" class="error-msg" style="display: none"></div>
+        <input
+          type="text"
+          id="loginUsername"
+          placeholder="Username"
+          autocomplete="off"
+        />
+        <input
+          type="password"
+          id="loginPassword"
+          placeholder="Password"
+          autocomplete="off"
+        />
+        <input
+          type="password"
+          id="confirmPasswordField"
+          placeholder="Confirm Password"
+          autocomplete="off"
+          style="display: none"
+        />
+        <button class="btn-login" onclick="handleAuthAction()">
+          Create Account
+        </button>
+        <div class="login-toggle">
+          Already have an account?
+          <button onclick="toggleLoginMode()">Sign In</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN DASHBOARD (HIDDEN UNTIL LOGGED IN) -->
+    <div class="container" id="mainContainer" style="display: none">
+      <div class="header">
+        <div class="header-left">
+          <h1>Student Activity</h1>
+        </div>
+        <div>
+          <button class="btn-add"><span id="currentUser"></span></button>
+          <button
+            class="btn-add"
+            onclick="saveAllTasks()"
+            style="background: #10b981; margin-right: 10px"
+          >
+            💾 Save All
+          </button>
+          <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-total">
+          <h2 id="totalCount">0</h2>
+          <p>Total Planned</p>
+        </div>
+        <div class="stat-card stat-achieved">
+          <h2 id="achievedCount">0</h2>
+          <p>Achieved</p>
+        </div>
+        <div class="stat-card stat-pending">
+          <h2 id="pendingCount">0</h2>
+          <p>Pending</p>
+        </div>
+      </div>
+
+      <div id="listArea"></div>
+      <div>
+        <button
+          class="btn-add"
+          onclick="
+            document.getElementById('courseName').value = '';
+            document.getElementById('courseTime').value = '';
+            document.getElementById('editIdx').value = '-1';
+            document.getElementById('formTitle').innerText =
+              'Schedule Activity';
+            document.getElementById('formModal').showModal();
+          "
+        >
+          + New Activity
+        </button>
+      </div>
+    </div>
+
+    <!-- MODALS -->
+    <dialog id="formModal">
+      <div class="modal-inner">
+        <h3 id="formTitle">Schedule Activity</h3>
+        <input type="text" id="courseName" placeholder="Course Name" />
+        <input type="datetime-local" id="courseTime" />
+        <input type="hidden" id="editIdx" value="-1" />
+        <button class="btn-save" onclick="save()">Save Activity</button>
+        <button
+          style="
+            background: none;
+            border: none;
+            color: grey;
+            width: 100%;
+            margin-top: 10px;
+            cursor: pointer;
+          "
+          onclick="document.getElementById('formModal').close()"
+        >
+          Cancel
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="alarmModal" style="text-align: center">
+      <div class="modal-inner">
+        <h1 style="font-size: 3rem">🔔</h1>
+        <p style="font-size: 1.2rem; font-weight: bold" id="alarmMsg"></p>
+        <button
+          class="btn-save"
+          onclick="document.getElementById('alarmModal').close()"
+        >
+          Acknowledge
+        </button>
+      </div>
+    </dialog>
+
+    <script>
+      let isLoginMode = false;
+      let currentUser = null;
+      let tasks = [];
+
+      // ========== AUTHENTICATION ==========
+      function toggleLoginMode() {
+        isLoginMode = !isLoginMode;
+        const subtitle = document.getElementById("loginSubtitle");
+        const button = document.querySelector(".btn-login");
+        const confirmField = document.getElementById("confirmPasswordField");
+
+        if (isLoginMode) {
+          subtitle.innerText = "Sign in to your account";
+          button.innerText = "Sign In";
+          confirmField.style.display = "none";
+          document.querySelector(".login-toggle button").innerText =
+            "Create Account";
+          document.querySelector(".login-toggle").innerHTML =
+            "Don't have an account? <button onclick='toggleLoginMode()'>Sign Up</button>";
+        } else {
+          subtitle.innerText = "Create your account";
+          button.innerText = "Create Account";
+          confirmField.style.display = "block";
+          document.querySelector(".login-toggle button").innerText = "Sign In";
+          document.querySelector(".login-toggle").innerHTML =
+            "Already have an account? <button onclick='toggleLoginMode()'>Sign In</button>";
+        }
+        clearErrors();
+      }
+
+      function handleAuthAction() {
+        const username = document.getElementById("loginUsername").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const confirmPassword = document.getElementById(
+          "confirmPasswordField",
+        ).value;
+        const errorMsg = document.getElementById("errorMsg");
+
+        if (!username || !password) {
+          showError("Username and password are required");
+          return;
+        }
+
+        if (isLoginMode) {
+          // LOGIN
+          login(username, password);
+        } else {
+          // SIGNUP
+          if (password !== confirmPassword) {
+            showError("Passwords do not match");
+            return;
+          }
+          if (password.length < 4) {
+            showError("Password must be at least 4 characters");
+            return;
+          }
+          signup(username, password);
+        }
+      }
+
+      function signup(username, password) {
+        const accounts = JSON.parse(localStorage.getItem("edu_accounts")) || {};
+
+        if (accounts[username]) {
+          showError("Username already exists");
+          return;
+        }
+
+        accounts[username] = password;
+        localStorage.setItem("edu_accounts", JSON.stringify(accounts));
+
+        alert("Account created successfully! Welcome to EduSchedule!");
+
+        // Clear form and switch to login mode
+        document.getElementById("loginUsername").value = "";
+        document.getElementById("loginPassword").value = "";
+        document.getElementById("confirmPasswordField").value = "";
+        clearErrors();
+
+        // Switch to login mode so user can manually sign in
+        if (!isLoginMode) {
+          toggleLoginMode();
+        }
+      }
+
+      function login(username, password) {
+        const accounts = JSON.parse(localStorage.getItem("edu_accounts")) || {};
+
+        if (!accounts[username]) {
+          showError("User not found");
+          return;
+        }
+
+        if (accounts[username] !== password) {
+          showError("Invalid password");
+          return;
+        }
+
+        currentUser = username;
+        localStorage.setItem("edu_currentUser", currentUser);
+        showDashboard();
+      }
+
+      function logout() {
+        if (confirm("Are you sure you want to log out?")) {
+          currentUser = null;
+          localStorage.removeItem("edu_currentUser");
+          showLoginScreen();
+        }
+      }
+
+      function showError(message) {
+        const errorMsg = document.getElementById("errorMsg");
+        errorMsg.innerText = message;
+        errorMsg.style.display = "block";
+      }
+
+      function clearErrors() {
+        const errorMsg = document.getElementById("errorMsg");
+        errorMsg.style.display = "none";
+        errorMsg.innerText = "";
+      }
+
+      function showLoginScreen() {
+        document.getElementById("loginScreen").classList.remove("hidden");
+        document.getElementById("mainContainer").style.display = "none";
+        document.getElementById("loginUsername").value = "";
+        document.getElementById("loginPassword").value = "";
+        document.getElementById("confirmPasswordField").value = "";
+        isLoginMode = false;
+        clearErrors();
+        toggleLoginMode(); // Reset to signup mode
+      }
+
+      function showDashboard() {
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("mainContainer").style.display = "block";
+        document.getElementById("currentUser").innerText = `${currentUser}`;
+        console.log(`Dashboard loaded for user: ${currentUser}`);
+        console.log("=".repeat(50));
+        console.log("💾 LOADING USER DATA...");
+        loadUserTasks();
+        console.log(
+          `✅ Loaded ${tasks.length} activities for user [${currentUser}]`,
+        );
+        console.log("=".repeat(50));
+        updateDashboard();
+        console.log("✅ Dashboard updated");
+      }
+
+      function loadUserTasks() {
+        try {
+          if (!currentUser) {
+            console.error("ERROR: currentUser is not set in loadUserTasks!");
+            tasks = [];
+            return;
+          }
+
+          const allTasks = JSON.parse(localStorage.getItem("edu_tasks")) || {};
+          console.log(
+            "Loading tasks from localStorage:",
+            JSON.stringify(allTasks),
+          );
+
+          tasks = allTasks[currentUser] || [];
+          console.log(
+            `✅ Loaded ${tasks.length} tasks for ${currentUser}:`,
+            JSON.stringify(tasks),
+          );
+        } catch (error) {
+          console.error("ERROR in loadUserTasks:", error);
+          tasks = [];
+        }
+      }
+
+      function saveUserTasks() {
+        try {
+          if (!currentUser) {
+            console.error("ERROR: currentUser is not set!");
+            alert("ERROR: You are not logged in!");
+            return;
+          }
+
+          const allTasks = JSON.parse(localStorage.getItem("edu_tasks")) || {};
+          console.log(
+            "BEFORE SAVE - All tasks in localStorage:",
+            JSON.stringify(allTasks),
+          );
+          console.log("Current tasks to save:", JSON.stringify(tasks));
+
+          allTasks[currentUser] = tasks;
+          const jsonString = JSON.stringify(allTasks);
+          localStorage.setItem("edu_tasks", jsonString);
+
+          // Verify it was actually saved
+          const verify = JSON.parse(localStorage.getItem("edu_tasks"));
+          console.log(
+            "AFTER SAVE - Verified in localStorage:",
+            JSON.stringify(verify[currentUser]),
+          );
+
+          if (!verify[currentUser] || verify[currentUser].length === 0) {
+            console.warn("WARNING: Tasks may not have been saved correctly!");
+          }
+        } catch (error) {
+          console.error("ERROR in saveUserTasks:", error);
+          alert("Error saving tasks: " + error.message);
+        }
+      }
+
+      // ========== DASHBOARD ==========
+      function updateDashboard() {
+        const list = document.getElementById("listArea");
+        list.innerHTML = "";
+
+        // Calculate Stats
+        const total = tasks.length;
+        const achieved = tasks.filter((t) => t.done).length;
+        const pending = total - achieved;
+
+        // Update Stat Containers
+        document.getElementById("totalCount").innerText = total;
+        document.getElementById("achievedCount").innerText = achieved;
+        document.getElementById("pendingCount").innerText = pending;
+
+        // Render List
+        tasks.forEach((task, i) => {
+          list.innerHTML += `
+                  <div class="card ${task.done ? "done" : ""}">
+                      <div>
+                          <strong>${task.name}</strong><br>
+                          <small>${new Date(task.time).toLocaleString()}</small>
+                      </div>
+                      <div>
+                          <button onclick="edit(${i})" style="color:white; border:none; padding:5px 10px; border-radius:4px; background:#8b5cf6; margin-right:5px;">Edit</button>
+                          <button onclick="toggle(${i})" style="color:white; border:none; padding:5px 10px; border-radius:4px; background:${task.done ? "#64748b" : "var(--success)"}">${task.done ? "Undo" : "Done"}</button>
+                          <button onclick="remove(${i})" style="color:white; border:none; padding:5px 10px; border-radius:4px; background:var(--danger)">Delete</button>
+                      </div>
+                  </div>
+              `;
+        });
+      }
+
+      function save() {
+        const name = document.getElementById("courseName").value.trim();
+        const time = document.getElementById("courseTime").value;
+        const editIdx = document.getElementById("editIdx").value;
+
+        console.log(
+          "SAVE FUNCTION called. currentUser:",
+          currentUser,
+          "name:",
+          name,
+          "time:",
+          time,
+        );
+
+        if (!name || !time) {
+          alert("❌ Please fill in both Course Name and Time");
+          return;
+        }
+
+        if (!currentUser) {
+          alert("❌ ERROR: You are not logged in! Please log in first.");
+          console.error("ERROR: currentUser is null in save()");
+          return;
+        }
+
+        if (editIdx === "-1") {
+          // Create new task
+          const newTask = { name, time, done: false, alerted: false };
+          console.log("Adding new task:", newTask);
+          tasks.push(newTask);
+        } else {
+          // Edit existing task
+          console.log("Editing task at index", editIdx);
+          tasks[editIdx].name = name;
+          tasks[editIdx].time = time;
+        }
+
+        console.log("Current tasks array before save:", JSON.stringify(tasks));
+        saveUserTasks();
+        console.log("Tasks saved! Clearing form...");
+
+        document.getElementById("courseName").value = "";
+        document.getElementById("courseTime").value = "";
+        document.getElementById("editIdx").value = "-1";
+        document.getElementById("formTitle").innerText = "Schedule Activity";
+        document.getElementById("formModal").close();
+        updateDashboard();
+
+        alert("✅ Activity saved successfully!");
+      }
+
+      function toggle(i) {
+        tasks[i].done = !tasks[i].done;
+        saveUserTasks();
+        updateDashboard();
+      }
+
+      function edit(i) {
+        document.getElementById("courseName").value = tasks[i].name;
+        document.getElementById("courseTime").value = tasks[i].time;
+        document.getElementById("editIdx").value = i;
+        document.getElementById("formTitle").innerText = "Edit Activity";
+        document.getElementById("formModal").showModal();
+      }
+
+      function remove(i) {
+        tasks.splice(i, 1);
+        saveUserTasks();
+        updateDashboard();
+      }
+
+      function saveAllTasks() {
+        console.log("=".repeat(50));
+        console.log("💾 SAVE ALL TRIGGERED");
+        console.log(`Current User: [${currentUser}]`);
+        console.log(`Total Activities: ${tasks.length}`);
+        console.log("Activities:", JSON.stringify(tasks, null, 2));
+        saveUserTasks();
+        console.log("=".repeat(50));
+        alert(
+          `✅ Saved successfully!\n\nUser: ${currentUser}\nTotal Activities: ${tasks.length}\n\nCheck browser console for details.`,
+        );
+      }
+
+      // ... [Keep your toggleLoginMode, handleAuthAction, signup, login, and logout functions as they are] ...
+
+      function showDashboard() {
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("mainContainer").style.display = "block";
+        document.getElementById("currentUser").innerText = `${currentUser}`;
+
+        // CRITICAL: Load data from storage immediately when dashboard shows
+        loadUserTasks();
+        updateDashboard();
+      }
+
+      function loadUserTasks() {
+        try {
+          const allTasks = JSON.parse(localStorage.getItem("edu_tasks")) || {};
+          // Get tasks for the specific logged-in user
+          tasks = allTasks[currentUser] || [];
+          console.log(`Loaded ${tasks.length} tasks for ${currentUser}`);
+        } catch (error) {
+          console.error("Failed to load tasks:", error);
+          tasks = [];
+        }
+      }
+
+      function saveUserTasks() {
+        if (!currentUser) return;
+        try {
+          const allTasks = JSON.parse(localStorage.getItem("edu_tasks")) || {};
+          allTasks[currentUser] = tasks;
+          localStorage.setItem("edu_tasks", JSON.stringify(allTasks));
+        } catch (error) {
+          console.error("Failed to save tasks:", error);
+        }
+      }
+
+      // ========== DASHBOARD UI UPDATE ==========
+      function updateDashboard() {
+        const list = document.getElementById("listArea");
+        list.innerHTML = "";
+
+        const total = tasks.length;
+        const achieved = tasks.filter((t) => t.done).length;
+        const pending = total - achieved;
+
+        document.getElementById("totalCount").innerText = total;
+        document.getElementById("achievedCount").innerText = achieved;
+        document.getElementById("pendingCount").innerText = pending;
+
+        tasks.forEach((task, i) => {
+          list.innerHTML += `
+        <div class="card ${task.done ? "done" : ""}">
+            <div>
+                <strong>${task.name}</strong><br>
+                <small>${new Date(task.time).toLocaleString()}</small>
+            </div>
+            <div>
+                <button onclick="edit(${i})" style="color:white; border:none; padding:5px 10px; border-radius:4px; background:#8b5cf6; margin-right:5px;">Edit</button>
+                <button onclick="toggle(${i})" style="color:white; border:none; padding:5px 10px; border-radius:4px; background:${task.done ? "#64748b" : "var(--success)"}">${task.done ? "Undo" : "Done"}</button>
+                <button onclick="remove(${i})" style="color:white; border:none; padding:5px 10px; border-radius:4px; background:var(--danger)">Delete</button>
+            </div>
+        </div>`;
+        });
+      }
+
+      // ... [Keep your save, toggle, edit, remove, and saveAllTasks functions] ...
+
+      // INITIALIZATION ON REFRESH
+      function initializeApp() {
+        currentUser = localStorage.getItem("edu_currentUser");
+
+        if (currentUser) {
+          // If a user was already logged in, show the dashboard and load their specific tasks
+          showDashboard();
+        } else {
+          showLoginScreen();
+        }
+      }
+
+      // Run app setup
+      document.addEventListener("DOMContentLoaded", initializeApp);
+
+      // Reminder logic
+      setInterval(() => {
+        const now = new Date();
+        tasks.forEach((t, i) => {
+          const tTime = new Date(t.time);
+          if (!t.done && !t.alerted && Math.abs(now - tTime) < 60000) {
+            document.getElementById("alarmMsg").innerHTML =
+              `You have an activity with:<br>${t.name}<br>at ${tTime.toLocaleTimeString()}`;
+            document.getElementById("alarmModal").showModal();
+            tasks[i].alerted = true;
+            saveUserTasks();
+            new Audio(
+              "https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3",
+            ).play();
+          }
+        });
+      }, 10000);
+
+      // Initialize on page load
+      function initializeApp() {
+        console.log("=".repeat(50));
+        console.log("🚀 APP INITIALIZING...");
+        currentUser = localStorage.getItem("edu_currentUser");
+        console.log("Retrieved currentUser from localStorage:", currentUser);
+
+        if (currentUser) {
+          console.log(
+            `✅ User [${currentUser}] logged in. Loading dashboard...`,
+          );
+          showDashboard();
+        } else {
+          console.log("❌ No user logged in. Showing login screen.");
+          showLoginScreen();
+        }
+        console.log("=".repeat(50));
+      }
+
+      // Check if DOM is already loaded (it likely is since script is at end)
+      if (document.readyState === "loading") {
+        window.addEventListener("DOMContentLoaded", initializeApp);
+      } else {
+        // DOM is already loaded, initialize immediately
+        initializeApp();
+      }
+
+      // Debug helper function - can be called from browser console
+      window.debugStorage = function () {
+        console.log("=".repeat(50));
+        console.log("📊 STORAGE DEBUG INFO");
+        console.log("=".repeat(50));
+        const accounts = JSON.parse(localStorage.getItem("edu_accounts")) || {};
+        const allTasks = JSON.parse(localStorage.getItem("edu_tasks")) || {};
+        const currentUserStored = localStorage.getItem("edu_currentUser");
+
+        console.log("Current User:", currentUserStored);
+        console.log("Current User in App:", currentUser);
+        console.log("Tasks in Array:", tasks);
+        console.log("All Accounts:", Object.keys(accounts));
+        console.log("All Tasks by User:", allTasks);
+
+        if (currentUser && allTasks[currentUser]) {
+          console.log(
+            `✅ ${allTasks[currentUser].length} tasks found for user [${currentUser}]`,
+          );
+        } else {
+          console.log("❌ No tasks found for current user");
+        }
+        console.log("=".repeat(50));
+      };
+    </script>
+  </body>
+</html>
