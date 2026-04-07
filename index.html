@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EduSchedule | Professional Analytics</title>
+    <title>EduSchedule | SSR</title>
     <style>
       :root {
-        --primary: #4f46e5;
+        --primary: #2681c7;
         --success: #10b981;
         --warning: #f59e0b;
         --danger: #ef4444;
@@ -230,13 +230,212 @@
         font-weight: bold;
         cursor: pointer;
       }
+
+      /* Progress Circle Styles */
+
+      .progress-container {
+        position: relative;
+
+        width: 60px;
+
+        height: 60px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+      }
+
+      .progress-svg {
+        transform: rotate(-90deg);
+
+        width: 60px;
+
+        height: 60px;
+      }
+
+      .circle-bg {
+        fill: none;
+
+        stroke: rgba(255, 255, 255, 0.1);
+
+        stroke-width: 5;
+      }
+
+      .circle-progress {
+        fill: none;
+
+        stroke: var(--success);
+
+        stroke-width: 5;
+
+        stroke-linecap: round;
+
+        stroke-dasharray: 172.7; /* Circumference for radius 27.5 */
+
+        stroke-dashoffset: 172.7;
+
+        transition: stroke-dashoffset 0.5s ease-in-out;
+      }
+
+      .percentage-text {
+        position: absolute;
+
+        font-size: 0.75rem;
+
+        font-weight: bold;
+
+        color: #e2e8f0;
+      }
+      .nav-center {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      /* Responsive rules */
+      @media (max-width: 900px) {
+        .container {
+          padding: 16px;
+          max-width: 720px;
+        }
+
+        .progress-container {
+          width: 48px;
+          height: 48px;
+        }
+
+        .progress-svg {
+          width: 48px;
+          height: 48px;
+        }
+
+        .percentage-text {
+          font-size: 0.7rem;
+        }
+
+        .header-left h1 {
+          font-size: 1.2rem;
+        }
+
+        .btn-add,
+        .btn-logout {
+          padding: 10px 12px;
+          font-size: 0.95rem;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 12px;
+          max-width: 100%;
+        }
+
+        .header {
+          flex-direction: column;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .nav-center {
+          order: 2;
+        }
+
+        .header-left {
+          order: 1;
+          justify-content: center;
+        }
+
+        .header > div:last-child {
+          order: 3;
+          display: flex;
+          gap: 8px;
+        }
+
+        .progress-container {
+          width: 44px;
+          height: 44px;
+        }
+
+        .progress-svg {
+          width: 44px;
+          height: 44px;
+        }
+
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+
+        .card {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+
+        .card > div:last-child {
+          align-self: stretch;
+          display: flex;
+          gap: 8px;
+          justify-content: flex-end;
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .percentage-text {
+          font-size: 0.65rem;
+        }
+
+        .progress-container {
+          width: 36px;
+          height: 36px;
+        }
+
+        .progress-svg {
+          width: 36px;
+          height: 36px;
+        }
+
+        .btn-add,
+        .btn-logout {
+          padding: 8px 10px;
+          font-size: 0.85rem;
+        }
+      }
     </style>
   </head>
   <body>
     <!-- LOGIN SCREEN -->
     <div id="loginScreen" class="login-screen">
       <div class="login-box">
-        <h1>Smart Student Reminder</h1>
+        <img
+          src="SSRL.png"
+          style="
+            width: 180px;
+            height: 160px;
+            border-radius: 10px;
+            position: relative;
+            margin-top: -185px;
+            margin-left: -0px;
+          "
+        />
+        <h1
+          style="
+            font-family:
+              &quot;Trebuchet MS&quot;, &quot;Lucida Sans Unicode&quot;,
+              &quot;Lucida Grande&quot;, &quot;Lucida Sans&quot;, Arial,
+              sans-serif;
+            font-weight: 800;
+          "
+        >
+          Smart Student Reminder
+        </h1>
         <p id="loginSubtitle">Create your account</p>
         <div id="errorMsg" class="error-msg" style="display: none"></div>
         <input
@@ -272,17 +471,25 @@
     <div class="container" id="mainContainer" style="display: none">
       <div class="header">
         <div class="header-left">
-          <h1>Student Activity</h1>
+          <h1 id="dashboardGreeting">Hello,</h1>
+        </div>
+        <div class="nav-center">
+          <div class="progress-container" title="Activity progress">
+            <svg class="progress-svg" viewBox="0 0 60 60">
+              <circle class="circle-bg" cx="30" cy="30" r="27.5"></circle>
+              <circle
+                id="progressCircle"
+                class="circle-progress"
+                cx="30"
+                cy="30"
+                r="27.5"
+              ></circle>
+            </svg>
+            <div id="progressPercent" class="percentage-text">0%</div>
+          </div>
         </div>
         <div>
           <button class="btn-add"><span id="currentUser"></span></button>
-          <button
-            class="btn-add"
-            onclick="saveAllTasks()"
-            style="background: #10b981; margin-right: 10px"
-          >
-            💾 Save All
-          </button>
           <button class="btn-logout" onclick="logout()">Logout</button>
         </div>
       </div>
@@ -582,6 +789,9 @@
         document.getElementById("totalCount").innerText = total;
         document.getElementById("achievedCount").innerText = achieved;
         document.getElementById("pendingCount").innerText = pending;
+        // Update greeting
+        const greetEl = document.getElementById("dashboardGreeting");
+        if (greetEl) greetEl.innerText = `Hello, ${currentUser || ""}`;
 
         // Render List
         tasks.forEach((task, i) => {
@@ -732,6 +942,9 @@
         document.getElementById("totalCount").innerText = total;
         document.getElementById("achievedCount").innerText = achieved;
         document.getElementById("pendingCount").innerText = pending;
+        // Update greeting
+        const greetEl = document.getElementById("dashboardGreeting");
+        if (greetEl) greetEl.innerText = `Hello, ${currentUser || ""}`;
 
         tasks.forEach((task, i) => {
           list.innerHTML += `
@@ -747,6 +960,33 @@
             </div>
         </div>`;
         });
+        // Update progress circle
+        if (typeof updateProgressBar === "function") updateProgressBar();
+      }
+
+      // Update the circular progress in the navbar center
+      function updateProgressBar() {
+        try {
+          const total = tasks.length;
+          const achieved = tasks.filter((t) => t.done).length;
+          const percent =
+            total === 0 ? 0 : Math.round((achieved / total) * 100);
+
+          const circle = document.getElementById("progressCircle");
+          const percentText = document.getElementById("progressPercent");
+          const radius = 27.5;
+          const circumference = 2 * Math.PI * radius; // ~172.787
+
+          if (circle) {
+            circle.style.strokeDasharray = `${circumference}`;
+            const offset = circumference * (1 - percent / 100);
+            circle.style.strokeDashoffset = offset;
+          }
+
+          if (percentText) percentText.innerText = `${percent}%`;
+        } catch (e) {
+          console.error("updateProgressBar error:", e);
+        }
       }
 
       // ... [Keep your save, toggle, edit, remove, and saveAllTasks functions] ...
